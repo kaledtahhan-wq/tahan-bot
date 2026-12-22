@@ -82,7 +82,7 @@ function getSession(chatId) {
   if (!sessions.has(chatId)) {
     sessions.set(chatId, {
       step: 'idle', section: null, avg: null,
-      answers: [], efAnswers: [],
+      answers: [], efAnswers: [], efModel: null, efQuestions: null,
       // ─── حقول جديدة ───
       mufYear: null,        // سنة المفاضلة النشطة (2025 / 2026)
       aiOn: false,          // تشغيل المساعد الذكي
@@ -236,6 +236,9 @@ function mainKeyboard() {
         [{ text: '📚 موسوعة الاختصاصات 86', url: 'https://altahhan.vercel.app/atlas.html' }, { text: '💻 لابتوبك حسب تخصصك', url: 'https://altahhan.vercel.app/laptop.html' }],
         [{ text: '🧭 مستكشف المسارات الرسمي', url: 'https://mof.svuonline.org/StudentTracksGuide' }, { text: '🎯 اعرف تخصصك من عقلك الباطن', url: 'https://altahhan.vercel.app/quiz.html' }],
         [{ text: '🔔 إشعارات مركز الطحان', url: 'https://altahhanpush.web.app/' }],
+        [{ text: '📥 تحميل التطبيقات', url: 'https://altahhan.vercel.app/downloads.html' }, { text: '💬 قنوات واتساب', callback_data: 'wa:' }],
+        [{ text: '🌍 منح دراسية', url: 'https://whatsapp.com/channel/0029Vb7yT0jC6ZvagEWWVQ1D' }],
+        [{ text: '💬 واتساب 0999278956', url: 'https://wa.me/963999278956' }, { text: '📞 اتصال 0947627404', callback_data: 'call_number' }],
         [{ text: '📞 تواصل واستشارة', callback_data: 'contact' }, { text: 'ℹ️ عن المركز', callback_data: 'about' }]
       ]
     }
@@ -566,19 +569,111 @@ function mufadalaResult(chatId, msgId) {
 // ═══════════════════════════════════════════════════════════
 // 12) English quiz
 // ═══════════════════════════════════════════════════════════
+
+// تسعة نماذج تحديد مستوى مثل الموقع: بنك موسّع وتوزيع ثابت لكل نموذج
+function efQ(q, opts, a, lvl, cat, ar, sound) {
+  const o = { q, opts, a, lvl, cat, expl: ar };
+  if (sound) o.sound = sound;
+  return o;
+}
+const EF_EXTRA = [
+efQ("They ___ in Aleppo now.",["lives","live","living","lived"],1,"A1","g","مع they نستخدم الفعل بصيغة المصدر: live."),
+efQ("___ you like coffee?",["Does","Is","Do","Are"],2,"A1","g","مع you نبدأ السؤال بـ Do."),
+efQ("I am thirsty. I need some ___.",["water","bread","rice","salt"],0,"A1","v","thirsty تعني عطشان، فيحتاج ماءً water."),
+efQ("My brother is a ___. He works in a hospital.",["teacher","doctor","driver","farmer"],1,"A1","v","من يعمل في المستشفى طبيب doctor."),
+efQ("We ___ football yesterday.",["play","plays","played","playing"],2,"A2","g","yesterday تدل على الماضي: played."),
+efQ("She is taller ___ her sister.",["then","than","that","from"],1,"A2","g","في المقارنة نستخدم than."),
+efQ("The train was late, ___ we missed the meeting.",["so","but","because","or"],0,"A2","g","النتيجة تُربط بـ so."),
+efQ("Please turn ___ the light. It is dark here.",["off","on","up","down"],1,"A2","v","turn on تعني شغّل/أضئ."),
+efQ("He ___ his keys, so he cannot open the door.",["has lost","lose","loses","losing"],0,"B1","g","نتيجة حاضرة لحدث ماضٍ: has lost."),
+efQ("The report ___ by the manager yesterday.",["wrote","was written","writes","is write"],1,"B1","g","مبني للمجهول في الماضي: was written."),
+efQ("I am looking forward ___ you soon.",["see","to see","to seeing","seen"],2,"B1","g","look forward to يتبعها فعل بـ ing."),
+efQ("She gave me some useful ___.",["advices","advice","advise","advising"],1,"B1","v","advice اسم لا يُعدّ، لا يُجمع."),
+efQ("You should ___ smoking for your health.",["give up","give in","give away","give back"],0,"B1","v","give up تعني يُقلع عن."),
+efQ("No sooner ___ than it started to rain.",["we had left","had we left","we leave","did we left"],1,"B2","g","بعد No sooner يأتي القلب: had we left."),
+efQ("He denied ___ the money.",["to take","take","taking","taken"],2,"B2","g","deny يتبعها فعل بـ ing."),
+efQ("The new law will come ___ effect next month.",["in","into","on","at"],1,"B2","v","come into effect تعني يدخل حيّز التنفيذ."),
+efQ("Her explanation was clear and ___.",["concise","vague","lengthy","confused"],0,"B2","v","concise تعني موجزة وواضحة."),
+efQ("The results were ___; nobody expected them.",["predictable","surprising","ordinary","expected"],1,"B2","v","نتائج لم يتوقعها أحد فهي surprising."),
+efQ("___ the bad weather, the match continued.",["Although","Despite","Because","Unless"],1,"B2","g","Despite يتبعها اسم: Despite the bad weather."),
+efQ("Scarcely had she sat down ___ the phone rang.",["than","when","then","that"],1,"C1","g","مع Scarcely... نستخدم when."),
+efQ("The proposal, ___ ambitious, was approved.",["despite","although","because","unless"],1,"C1","g","although ambitious تعني رغم طموحه."),
+efQ("His remarks were ___ and offended everyone.",["tactful","insensitive","polite","careful"],1,"C1","v","insensitive تعني غير مراعٍ لمشاعر الآخرين."),
+efQ("The evidence is ___; it proves nothing clearly.",["conclusive","inconclusive","decisive","final"],1,"C1","v","inconclusive تعني غير حاسم."),
+efQ("She has a ___ for detail in her work.",["eye","ear","hand","head"],0,"C1","v","have an eye for detail تعني دقيق الملاحظة."),
+efQ("The theory was ___ by later experiments.",["supported","refuted","repeated","ignored"],1,"C2","r","refuted تعني دُحضت بالأدلة اللاحقة."),
+efQ("His speech was brief yet ___; every word mattered.",["empty","meaningful","boring","unclear"],1,"C2","r","meaningful تعني ذا معنى رغم قصره."),
+efQ("🎧 اسمع الكلمة واختر ما سمعته",["necessary","neccessary","necesary","necessery"],0,"A2","l","الكلمة المسموعة: necessary — ضروري.","necessary"),
+efQ("🎧 اسمع الكلمة واختر ما سمعته",["environment","enviroment","environmant","envaironment"],0,"B1","l","الكلمة المسموعة: environment — بيئة.","environment"),
+efQ("🎧 اسمع الكلمة واختر ما سمعته",["particularly","particulary","particularily","particullarly"],0,"B2","l","الكلمة المسموعة: particularly — خصوصاً.","particularly"),
+efQ("🎧 اسمع الكلمة واختر ما سمعته",["entrepreneur","entreprenuer","enterpreneur","entreprener"],0,"C1","l","الكلمة المسموعة: entrepreneur — رائد أعمال.","entrepreneur"),
+efQ("🎧 اسمع الكلمة واختر ما سمعته",["vegetable","vegitable","vegetible","vejetable"],0,"A2","l","الكلمة المسموعة: vegetable — خضار.","vegetable"),
+efQ("🎧 اسمع الكلمة واختر ما سمعته",["government","goverment","gouvernment","governmant"],0,"B1","l","الكلمة المسموعة: government — حكومة.","government"),
+efQ("🎧 اسمع الكلمة واختر ما سمعته",["thoroughly","thoroughlyy","thorowly","thoroughley"],0,"B2","l","الكلمة المسموعة: thoroughly — بدقة تامة.","thoroughly"),
+efQ("🎧 اسمع الكلمة واختر ما سمعته",["miscellaneous","miscelaneous","miscellanous","misellaneous"],0,"C1","l","الكلمة المسموعة: miscellaneous — متنوّع.","miscellaneous")
+];
+function efShuffled(q, seed) {
+  const idx = q.opts.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = (seed * (i + 7) + i * 13) % (i + 1);
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  const copy = { q: q.q, opts: idx.map((i) => q.opts[i]), a: idx.indexOf(q.a), lvl: q.lvl, cat: q.cat, expl: q.expl };
+  if (q.sound) copy.sound = q.sound;
+  return copy;
+}
+function efBuildModel(m) {
+  const bank = EF_QUESTIONS.concat(EF_EXTRA);
+  return EF_QUESTIONS.map((slot, i) => {
+    let pool = bank.filter((q) => q.cat === slot.cat && q.lvl === slot.lvl);
+    if (!pool.length) pool = bank.filter((q) => q.cat === slot.cat);
+    return efShuffled(pool[(m + i) % pool.length], m * 31 + i * 7 + 3);
+  });
+}
+function efQuestions(s) {
+  return (s.efQuestions && s.efQuestions.length) ? s.efQuestions : EF_QUESTIONS;
+}
+function efIntro(chatId, msgId) {
+  const rows = [];
+  for (let r = 0; r < 3; r++) {
+    rows.push([1, 2, 3].map((c) => {
+      const n = r * 3 + c;
+      return { text: 'نموذج ' + n, callback_data: 'ef_model:' + n };
+    }));
+  }
+  rows.push([{ text: '🌐 اختبار الموقع المباشر', url: 'https://altahhan.vercel.app/english.html#en-test' }]);
+  rows.push([{ text: '🏠 الرئيسية', callback_data: 'home' }]);
+  const text = '🔤 **اختبار اللغة الإنكليزية — مجاناً**\n\nتسعة نماذج لتحديد المستوى، كل نموذج 20 سؤالاً بتغذية راجعة فورية، مثل اختبار الموقع تماماً.\n\nاختر النموذج لتبدأ الاختبار 👇';
+  const opt = { parse_mode: 'Markdown', reply_markup: { inline_keyboard: rows } };
+  if (msgId) safeEdit(chatId, msgId, text, opt); else safeSend(chatId, text, opt);
+}
+function waChannels(chatId, msgId) {
+  const text = '💬 **قنوات واتساب**\n\nاختر القناة اللي بتناسبك 👇';
+  const opt = { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [
+    [{ text: '🎓 تجمع طلاب الافتراضية SVU', url: 'https://whatsapp.com/channel/0029Vb85e73LSmbiWe2FnX2I' }],
+    [{ text: '🏫 التجمع الطلابي السوري', url: 'https://whatsapp.com/channel/0029Vb8MZUwBKfhvMzgUyV0p' }],
+    [{ text: '🏢 مركز الطحان', url: 'https://whatsapp.com/channel/0029VajTL83GZNCiTd4Zz21Q' }],
+    [{ text: '🔤 اختبار اللغة الإنجليزية', url: 'https://whatsapp.com/channel/0029Vb9BWGOI7Be8Xq5ULu0k' }],
+    [{ text: '🌍 منح دراسية ممولة', url: 'https://whatsapp.com/channel/0029Vb7yT0jC6ZvagEWWVQ1D' }],
+    [{ text: '🏠 الرئيسية', callback_data: 'home' }]
+  ] } };
+  if (msgId) safeEdit(chatId, msgId, text, opt); else safeSend(chatId, text, opt);
+}
+
 function efCat(q) {
   return EF_CATS.find((c) => c.id === q.cat) || EF_CATS[0];
 }
 
 function renderEFQuestion(chatId, msgId) {
   const s = getSession(chatId);
+  const QS = efQuestions(s);
   const idx = s.efAnswers.length;
-  if (idx >= EF_QUESTIONS.length) {
+  if (idx >= QS.length) {
     return efResult(chatId, msgId);
   }
-  const q = EF_QUESTIONS[idx];
+  const q = QS[idx];
   const c = efCat(q);
-  const text = `🔤 **اختبار اللغة الإنكليزية**\n\n**السؤال ${idx + 1} / ${EF_QUESTIONS.length}** · ${c.icon} ${c.name}\n\n${md(q.q)}`;
+  const text = `🔤 **اختبار اللغة الإنكليزية — نموذج ${s.efModel || 1}**\n\n**السؤال ${idx + 1} / ${QS.length}** · ${c.icon} ${c.name}\n\n${md(q.q)}`;
   if (msgId) {
     safeEdit(chatId, msgId, text, { parse_mode: 'Markdown', ...efOptionKeyboard(q) });
   } else {
@@ -589,14 +684,15 @@ function renderEFQuestion(chatId, msgId) {
 
 function efFeedback(chatId, msgId, chosen) {
   const s = getSession(chatId);
+  const QS = efQuestions(s);
   const idx = s.efAnswers.length - 1;
-  if (idx < 0 || idx >= EF_QUESTIONS.length) return;
-  const q = EF_QUESTIONS[idx];
+  if (idx < 0 || idx >= QS.length) return;
+  const q = QS[idx];
   if (typeof chosen !== 'number' || chosen < 0 || chosen >= q.opts.length) return;
   const correct = chosen === q.a;
   const label = correct ? '✅ **إجابة صحيحة!**' : '❌ **إجابة خاطئة**';
   const text = `${label}\n\nالإجابة الصحيحة: **${md(q.opts[q.a])}**\n📝 ${md(q.expl)}`;
-  const isLast = s.efAnswers.length >= EF_QUESTIONS.length;
+  const isLast = s.efAnswers.length >= QS.length;
   const kb = {
     reply_markup: {
       inline_keyboard: isLast
@@ -609,19 +705,20 @@ function efFeedback(chatId, msgId, chosen) {
 
 function efResult(chatId, msgId) {
   const s = getSession(chatId);
-  const score = EF_QUESTIONS.reduce((acc, q, i) => acc + (s.efAnswers[i] === q.a ? 1 : 0), 0);
+  const QS = efQuestions(s);
+  const score = QS.reduce((acc, q, i) => acc + (s.efAnswers[i] === q.a ? 1 : 0), 0);
   const level = CEFR.find((c) => score >= c.min && score <= c.max) || CEFR[0];
 
   let text = '';
-  text += `🎉 **نتيجتك في اختبار اللغة الإنكليزية**\n\n`;
+  text += `🎉 **نتيجتك في اختبار اللغة الإنكليزية — نموذج ${s.efModel || 1}**\n\n`;
   text += `مستواك التقريبي: **${level.band}**\n`;
-  text += `✅ أجبت صحيحاً عن **${score} من ${EF_QUESTIONS.length}**\n\n`;
+  text += `✅ أجبت صحيحاً عن **${score} من ${QS.length}**\n\n`;
   text += `${md(level.desc)}\n\n`;
 
   EF_CATS.forEach((c) => {
-    const group = EF_QUESTIONS.filter((q) => q.cat === c.id);
+    const group = QS.filter((q) => q.cat === c.id);
     let ok = 0;
-    group.forEach((q) => { const i = EF_QUESTIONS.indexOf(q); if (s.efAnswers[i] === q.a) ok++; });
+    group.forEach((q) => { const i = QS.indexOf(q); if (s.efAnswers[i] === q.a) ok++; });
     const pct = Math.round((ok / group.length) * 100);
     text += `${c.icon} ${c.name}: ${ok}/${group.length} · ${pct}%\n`;
   });
@@ -633,7 +730,7 @@ function efResult(chatId, msgId) {
     reply_markup: {
       inline_keyboard: [
         [{ text: '🎓 اختبار EF SET الرسمي', url: EF_SET_URL }],
-        [{ text: '🔁 إعادة الاختبار', callback_data: 'ef_go' }, { text: '🏠 الرئيسية', callback_data: 'home' }]
+        [{ text: '🔁 اختر نموذجاً آخر', callback_data: 'start_ef' }, { text: '🏠 الرئيسية', callback_data: 'home' }]
       ]
     }
   };
@@ -644,6 +741,8 @@ function efResult(chatId, msgId) {
   }
   s.step = 'idle';
   s.efAnswers = [];
+  s.efQuestions = null;
+  s.efModel = null;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -712,15 +811,8 @@ bot.onText(/^\/english/, (msg) => {
   try {
     const chatId = msg.chat.id;
     const s = getSession(chatId);
-    s.efAnswers = []; s.step = 'idle';
-    safeSend(
-      chatId,
-      `🔤 **اختبار اللغة الإنكليزية — مجاناً**\n\nأجب عن ${EF_QUESTIONS.length} أسئلة بتغذية راجعة فورية لتعرف مستواك التقريبي على مقياس CEFR من A1 إلى C2، ثم أكمل اختبار EF SET الرسمي المجاني للحصول على شهادة معتمدة دولياً.\n\nابدأ الآن 👇`,
-      {
-        parse_mode: 'Markdown',
-        reply_markup: { inline_keyboard: [[{ text: '🚀 ابدأ الاختبار', callback_data: 'ef_go' }], [{ text: '🏠 الرئيسية', callback_data: 'home' }]] }
-      }
-    );
+    s.efAnswers = []; s.efQuestions = null; s.efModel = null; s.step = 'idle';
+    efIntro(chatId, null);
   } catch (err) {
     console.error('/english error:', err.message);
   }
@@ -939,17 +1031,27 @@ bot.on('callback_query', async (cb) => {
     }
 
     // ---------- الإنكليزية ----------
-    if (data === 'start_ef') {
-      s.efAnswers = [];
-      s.step = 'idle';
-      await safeEdit(
-        chatId, msgId,
-        `🔤 **اختبار اللغة الإنكليزية — مجاناً**\n\nأجب عن ${EF_QUESTIONS.length} أسئلة بتغذية راجعة فورية لتعرف مستواك التقريبي على مقياس CEFR من A1 إلى C2، ثم أكمل اختبار EF SET الرسمي المجاني للحصول على شهادة معتمدة دولياً.\n\nابدأ الآن 👇`,
-        { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: '🚀 ابدأ الاختبار', callback_data: 'ef_go' }], [{ text: '🏠 الرئيسية', callback_data: 'home' }]] } }
-      );
+    if (data === 'call_number') {
+      await safeEdit(chatId, msgId, '📞 **للاتصال بنا**\n\n+963947627404\n\nاضغط الرقم للاتصال، أو راسلنا واتساب على نفس الرقم 👇', { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: '💬 واتساب 0947627404', url: 'https://wa.me/963947627404' }], [{ text: '🏠 الرئيسية', callback_data: 'home' }]] } });
       return;
     }
-    if (data === 'ef_go') {
+    if (data === 'wa:') {
+      waChannels(chatId, msgId);
+      return;
+    }
+    if (data === 'start_ef' || data === 'ef_go') {
+      s.efAnswers = [];
+      s.efQuestions = null;
+      s.efModel = null;
+      s.step = 'idle';
+      efIntro(chatId, msgId);
+      return;
+    }
+    if (data.startsWith('ef_model:')) {
+      const n = parseInt(data.split(':')[1], 10);
+      if (isNaN(n) || n < 1 || n > 9) return;
+      s.efModel = n;
+      s.efQuestions = efBuildModel(n - 1);
       s.efAnswers = [];
       s.step = 'ef_q';
       renderEFQuestion(chatId, msgId);
@@ -959,7 +1061,7 @@ bot.on('callback_query', async (cb) => {
       const chosen = parseInt(data.split(':')[1], 10);
       if (isNaN(chosen) || chosen < 0 || chosen > 3) return;
       const idx = s.efAnswers.length;
-      if (idx >= EF_QUESTIONS.length) return;
+      if (idx >= efQuestions(s).length) return;
       s.efAnswers.push(chosen);
       efFeedback(chatId, msgId, chosen);
       return;
@@ -1159,7 +1261,7 @@ if (RENDER_URL) {
         placementQuiz: PT_QUESTION_COUNT,
         courses: COURSE_COUNT,
         specialties: 86,
-        siteTools: ['atlas','laptop','svu-tracks','quiz','push'], startReset: true, menuButton: 'default',
+        siteTools: ['atlas','laptop','svu-tracks','quiz','push','downloads'], startReset: true, menuButton: 'default', englishModels: 9, englishPerModel: 20, whatsappChannels: 5,
         specs: SPECS.length,
         programs: SVU_PROGRAMS.length
       }
