@@ -37,7 +37,8 @@ ok(body.branch === 'main', 'branch مقروء من RENDER_GIT_BRANCH', body.bran
 
 const f = body.features || {};
 ok(f.placementQuiz === 156, 'اختبار المستوى 156 سؤالاً', f.placementQuiz);
-ok(f.courses === 24, 'الدورات 24', f.courses);
+ok(f.courses === 61, 'الدورات 61', f.courses);
+ok(f.specialties === 86, 'موسوعة الاختصاصات 86', f.specialties);
 ok(f.specs === 108, 'التخصصات 108', f.specs);
 ok(f.programs === 37, 'برامج الجامعة الافتراضية 37', f.programs);
 
