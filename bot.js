@@ -85,6 +85,16 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000);
 
+// مسح كامل لحالة الجلسة: /start والرئيسية يبدآن دائماً من الصفر
+// (نحفظ حالة الاشتراك فقط حتى لا يخسر المستخدم إشعاراته)
+function resetSession(chatId) {
+  const sub = sessions.get(chatId)?.sub || false;
+  sessions.delete(chatId);
+  const s = getSession(chatId);
+  s.sub = sub;
+  return s;
+}
+
 // ═══════════════════════════════════════════════════════════
 // 5) Debounce lock (prevents double-click on buttons)
 // ═══════════════════════════════════════════════════════════
@@ -198,7 +208,7 @@ function mainKeyboard() {
         [{ text: '📊 حاسبة المفاضلة', callback_data: 'start_muf' }],
         [{ text: '🔤 اختبار اللغة الإنكليزية (CEFR)', callback_data: 'start_ef' }],
         [{ text: '⚖️ مقارنة التخصصين', callback_data: 'cmp:' }, { text: '🎓 الجامعة الافتراضية', callback_data: 'vu:' }],
-        [{ text: '🆓 الدورات المجانية', callback_data: 'crs:' }, { text: '📚 التعليم المفتوح', callback_data: 'oe:' }],
+        [{ text: '🆓 الدورات المجانية 61', callback_data: 'crs:' }, { text: '📚 التعليم المفتوح', callback_data: 'oe:' }],
         [{ text: '🤖 المساعد الذكي', callback_data: 'ai_toggle' }, { text: '📢 الإشعارات', callback_data: 'sub' }],
         [{ text: '📘 منهاج البكلوريا', callback_data: 'sec:bac' }, { text: '❓ الأسئلة الشائعة', callback_data: 'faq' }],
         [{ text: '📚 موسوعة الاختصاصات 86', url: 'https://altahhan.vercel.app/atlas.html' }, { text: '💻 لابتوبك حسب تخصصك', url: 'https://altahhan.vercel.app/laptop.html' }],
@@ -617,11 +627,10 @@ function efResult(chatId, msgId) {
 // ═══════════════════════════════════════════════════════════
 // 13) Command handlers
 // ═══════════════════════════════════════════════════════════
-bot.onText(/^\/start/, (msg) => {
+bot.onText(/^\/start(?:@\w+)?(?:\s|$)/, (msg) => {
   try {
     const chatId = msg.chat.id;
-    const s = getSession(chatId);
-    s.step = 'idle';
+    resetSession(chatId);
     const name = (msg.from?.first_name) || 'صديقي';
     safeSend(
       chatId,
@@ -838,7 +847,7 @@ bot.on('callback_query', async (cb) => {
   try {
     // ---------- الرئيسية ----------
     if (data === 'home') {
-      s.step = 'idle';
+      resetSession(chatId);
       await safeEdit(chatId, msgId, 'مرحباً بك في **بوت مركز الطحان** 👋\n\nماذا تريد أن تفعل؟', { parse_mode: 'Markdown', ...mainKeyboard() });
       return;
     }
@@ -1128,7 +1137,7 @@ if (RENDER_URL) {
         placementQuiz: PT_QUESTION_COUNT,
         courses: COURSE_COUNT,
         specialties: 86,
-        siteTools: ['atlas','laptop','svu-tracks','quiz','push'],
+        siteTools: ['atlas','laptop','svu-tracks','quiz','push'], startReset: true,
         specs: SPECS.length,
         programs: SVU_PROGRAMS.length
       }
@@ -1149,7 +1158,7 @@ if (RENDER_URL) {
     let attempts = 0;
     function trySetWebHook() {
       attempts++;
-      bot.setWebHook(full, { secret_token: WEBHOOK_SECRET }).then(() => {
+      bot.setWebHook(full, { secret_token: WEBHOOK_SECRET, drop_pending_updates: true }).then(() => {
         console.log(`🤖 بوت مركز الطحان يعمل عبر webhook على Render (attempt ${attempts})...`);
         console.log(`   path: ${WEBHOOK_PATH} | secret: محمي (${WEBHOOK_SECRET.length} chars)`);
         if (!/^[A-Za-z0-9_-]{1,16}$/.test(WEBHOOK_SECRET)) console.error('WEBHOOK_SECRET خارج النطاق المسموح به من تيليجرام');
