@@ -201,6 +201,9 @@ function mainKeyboard() {
         [{ text: '🆓 الدورات المجانية', callback_data: 'crs:' }, { text: '📚 التعليم المفتوح', callback_data: 'oe:' }],
         [{ text: '🤖 المساعد الذكي', callback_data: 'ai_toggle' }, { text: '📢 الإشعارات', callback_data: 'sub' }],
         [{ text: '📘 منهاج البكلوريا', callback_data: 'sec:bac' }, { text: '❓ الأسئلة الشائعة', callback_data: 'faq' }],
+        [{ text: '📚 موسوعة الاختصاصات 86', url: 'https://altahhan.vercel.app/atlas.html' }, { text: '💻 لابتوبك حسب تخصصك', url: 'https://altahhan.vercel.app/laptop.html' }],
+        [{ text: '🧭 مستكشف المسارات الرسمي', url: 'https://mof.svuonline.org/StudentTracksGuide' }, { text: '🎯 اعرف تخصصك من عقلك الباطن', url: 'https://altahhan.vercel.app/quiz.html' }],
+        [{ text: '🔔 إشعارات مركز الطحان', url: 'https://altahhanpush.web.app/' }],
         [{ text: '📞 تواصل واستشارة', callback_data: 'contact' }, { text: 'ℹ️ عن المركز', callback_data: 'about' }]
       ]
     }
@@ -1124,6 +1127,8 @@ if (RENDER_URL) {
       features: {
         placementQuiz: PT_QUESTION_COUNT,
         courses: COURSE_COUNT,
+        specialties: 86,
+        siteTools: ['atlas','laptop','svu-tracks','quiz','push'],
         specs: SPECS.length,
         programs: SVU_PROGRAMS.length
       }
