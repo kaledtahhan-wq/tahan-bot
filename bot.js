@@ -2,6 +2,7 @@ import 'dotenv/config';
 import TelegramBot from 'node-telegram-bot-api';
 import express from 'express';
 import crypto from 'crypto';
+import https from 'https';
 import {
   BRANCHES, CATEGORIES, QUESTIONS, MAJORS,
   MAJORS_2026, RELEASED_2026,
@@ -37,6 +38,27 @@ const RENDER_URL = process.env.RENDER_EXTERNAL_URL;
 const bot = new TelegramBot(TOKEN, { polling: !RENDER_URL });
 const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || crypto.randomBytes(8).toString('hex')).slice(0, 16);
 const WEBHOOK_PATH = '/webhook';
+
+// إلغاء زر قائمة البوت الأخضر المخصص: افتراضي بلا زر مخصص وبلا أوامر قائمة
+function telegramApi(method, body) {
+  return new Promise((resolve) => {
+    const data = JSON.stringify(body || {});
+    const req = https.request({
+      hostname: 'api.telegram.org',
+      path: '/bot' + TOKEN + '/' + method,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) }
+    }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    req.on('error', () => resolve(0));
+    req.end(data);
+  });
+}
+async function resetMenuButton() {
+  const a = await telegramApi('setChatMenuButton', { menu_button: { type: 'default' } });
+  const b = await telegramApi('deleteMyCommands', {});
+  console.log(`menu button reset: setChatMenuButton=${a} deleteMyCommands=${b}`);
+}
+resetMenuButton().catch(() => {});
 
 // ═══════════════════════════════════════════════════════════
 // 3) Graceful shutdown
@@ -1137,7 +1159,7 @@ if (RENDER_URL) {
         placementQuiz: PT_QUESTION_COUNT,
         courses: COURSE_COUNT,
         specialties: 86,
-        siteTools: ['atlas','laptop','svu-tracks','quiz','push'], startReset: true,
+        siteTools: ['atlas','laptop','svu-tracks','quiz','push'], startReset: true, menuButton: 'default',
         specs: SPECS.length,
         programs: SVU_PROGRAMS.length
       }
