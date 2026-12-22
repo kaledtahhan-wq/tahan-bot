@@ -232,7 +232,7 @@ function mainKeyboard() {
         [{ text: '⚖️ مقارنة التخصصين', callback_data: 'cmp:' }, { text: '🎓 الجامعة الافتراضية', callback_data: 'vu:' }],
         [{ text: '🆓 الدورات المجانية 61', callback_data: 'crs:' }, { text: '📚 التعليم المفتوح', callback_data: 'oe:' }],
         [{ text: '🤖 المساعد الذكي', callback_data: 'ai_toggle' }, { text: '📢 الإشعارات', callback_data: 'sub' }],
-        [{ text: '📘 منهاج البكلوريا', callback_data: 'sec:bac' }, { text: '❓ الأسئلة الشائعة', callback_data: 'faq' }],
+        [{ text: '❓ الأسئلة الشائعة', callback_data: 'faq' }],
         [{ text: '📚 موسوعة الاختصاصات 86', url: 'https://altahhan.vercel.app/atlas.html' }, { text: '💻 لابتوبك حسب تخصصك', url: 'https://altahhan.vercel.app/laptop.html' }],
         [{ text: '🧭 مستكشف المسارات الرسمي', url: 'https://mof.svuonline.org/StudentTracksGuide' }, { text: '🎯 اعرف تخصصك من عقلك الباطن', url: 'https://altahhan.vercel.app/quiz.html' }],
         [{ text: '🔔 إشعارات مركز الطحان', url: 'https://altahhanpush.web.app/' }],
