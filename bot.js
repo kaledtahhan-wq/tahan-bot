@@ -186,13 +186,19 @@ function parseNum(text) {
 }
 
 // غلاف موحّد يرسل عبر safeSend أو safeEdit حسب وجود msgId
+function kbOpt(kb) {
+  if (!kb) return {};
+  if (kb.reply_markup) return kb;
+  if (kb.inline_keyboard) return { reply_markup: kb };
+  return kb;
+}
 function ioWrap(chatId, s, msgId = null) {
   return {
     chatId,
     msgId,
     s,
     say(text, kb) {
-      const opt = { parse_mode: 'Markdown', ...(kb || {}) };
+      const opt = { parse_mode: 'Markdown', ...kbOpt(kb) };
       if (msgId) return safeEdit(chatId, msgId, text, opt);
       return safeSend(chatId, text, opt);
     }
@@ -226,15 +232,15 @@ function mainKeyboard() {
   return {
     reply_markup: {
       inline_keyboard: [
-        [{ text: '🧭 اختبار البوصلة', callback_data: 'start_quiz' }],
-        [{ text: '📊 حاسبة المفاضلة', callback_data: 'start_muf' }],
+        [{ text: '🎯 تخصصك من عقلك الباطن — 13 سؤالاً', url: 'https://altahhan.vercel.app/quiz.html' }],
+        [{ text: '📊 حاسبة المفاضلة', url: 'https://altahhan.vercel.app/calculator.html' }],
         [{ text: '🔤 اختبار اللغة الإنكليزية (CEFR)', callback_data: 'start_ef' }],
         [{ text: '⚖️ مقارنة التخصصين', callback_data: 'cmp:' }, { text: '🎓 الجامعة الافتراضية', callback_data: 'vu:' }],
         [{ text: '🆓 الدورات المجانية 61', callback_data: 'crs:' }, { text: '📚 التعليم المفتوح', callback_data: 'oe:' }],
         [{ text: '🤖 المساعد الذكي', callback_data: 'ai_toggle' }, { text: '📢 الإشعارات', callback_data: 'sub' }],
         [{ text: '❓ الأسئلة الشائعة', callback_data: 'faq' }],
         [{ text: '📚 موسوعة الاختصاصات 86', url: 'https://altahhan.vercel.app/atlas.html' }, { text: '💻 لابتوبك حسب تخصصك', url: 'https://altahhan.vercel.app/laptop.html' }],
-        [{ text: '🧭 مستكشف المسارات الرسمي', url: 'https://mof.svuonline.org/StudentTracksGuide' }, { text: '🎯 اعرف تخصصك من عقلك الباطن', url: 'https://altahhan.vercel.app/quiz.html' }],
+        [{ text: '🧭 مستكشف المسارات الرسمي', url: 'https://mof.svuonline.org/StudentTracksGuide' }],
         [{ text: '🔔 إشعارات مركز الطحان', url: 'https://altahhanpush.web.app/' }],
         [{ text: '📥 تحميل التطبيقات', url: 'https://altahhan.vercel.app/downloads.html' }, { text: '💬 قنوات واتساب', callback_data: 'wa:' }],
         [{ text: '🌍 منح دراسية', url: 'https://whatsapp.com/channel/0029Vb7yT0jC6ZvagEWWVQ1D' }],
@@ -282,7 +288,7 @@ function resultKeyboard() {
     reply_markup: {
       inline_keyboard: [
         [{ text: '🟢 استشارة واتساب مجانية', url: `https://wa.me/${WHATSAPP}` }],
-        [{ text: '📊 مفاضلة مفصّلة', callback_data: 'start_muf' }, { text: '🔁 إعادة الاختبار', callback_data: 'start_quiz' }],
+        [{ text: '📊 حاسبة المفاضلة', url: 'https://altahhan.vercel.app/calculator.html' }, { text: '🎯 تخصصك من عقلك الباطن', url: 'https://altahhan.vercel.app/quiz.html' }],
         [{ text: '🏠 الرئيسية', callback_data: 'home' }]
       ]
     }
@@ -484,36 +490,12 @@ function mufadalaComingSoon(chatId, msgId) {
 }
 
 function startMufadala(chatId, msgId) {
-  const s = getSession(chatId);
-  if (mufadalaYear() === 2026) {
-    s.mufYear = 2026;
-    s.section = null; s.avg = null; s.step = 'muf_section';
-    const text = `📊 **حاسبة المفاضلة 2026**\n\nاختر فرعك الدراسي:`;
-    if (msgId) {
-      safeEdit(chatId, msgId, text, { parse_mode: 'Markdown', ...branchKeyboard('mbranch') });
-    } else {
-      safeSend(chatId, text, { parse_mode: 'Markdown', ...branchKeyboard('mbranch') });
-    }
-  } else {
-    // عرض قائمة اختيار السنة — 2025 متاح، 2026 قريباً
-    s.step = 'muf_year';
-    const text = `📊 **حاسبة المفاضلة**\n\nاختر السنة التي تريد الحساب عليها:`;
-    const opt = {
-      parse_mode: 'Markdown',
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: '📊 حاسبة 2025 (متاح الآن)', callback_data: 'muf2025' }],
-          [{ text: '⏳ حاسبة 2026 (قريباً)', callback_data: 'muf2026info' }],
-          [{ text: '🏠 الرئيسية', callback_data: 'home' }]
-        ]
-      }
-    };
-    if (msgId) {
-      safeEdit(chatId, msgId, text, opt);
-    } else {
-      safeSend(chatId, text, opt);
-    }
-  }
+  const text = '📊 **حاسبة المفاضلة**\n\nافتح حاسبة الموقع الحالية واحسب تخصصاتك حسب فرعك ومعدلك.';
+  const opt = { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [
+    [{ text: '📊 افتح حاسبة المفاضلة', url: 'https://altahhan.vercel.app/calculator.html' }],
+    [{ text: '🏠 الرئيسية', callback_data: 'home' }]
+  ] } };
+  if (msgId) safeEdit(chatId, msgId, text, opt); else safeSend(chatId, text, opt);
 }
 
 function mufadalaResult(chatId, msgId) {
@@ -756,7 +738,7 @@ bot.onText(/^\/start(?:@\w+)?(?:\s|$)/, (msg) => {
     safeSend(
       chatId,
       `أهلاً ${esc(name)} 👋\n\nمرحباً بك في **بوت مركز الطحان** — النسخة الكاملة للموقع داخل تيليغرام:\n\n`
-      + `🧭 اختبار البوصلة لاكتشاف تخصصك الجامعي\n`
+      + `🎯 تخصصك من عقلك الباطن — 13 سؤالاً\n`
       + `📊 حاسبة المفاضلة حسب فرعك ومعدلك\n`
       + `🔤 اختبار اللغة الإنكليزية (مقياس CEFR)\n`
       + `⚖️ مقارنة التخصصين جنباً إلى جنب\n`
@@ -776,7 +758,7 @@ bot.onText(/^\/help/, (msg) => {
   try {
     safeSend(
       msg.chat.id,
-      `**الأوامر المتاحة:**\n/start — الصفحة الرئيسية\n/quiz — اختبار البوصلة\n/mufadala — حاسبة المفاضلة\n/english — اختبار اللغة الإنكليزية\n/compare — مقارنة التخصصين\n/courses — الدورات المجانية\n/vu — الجامعة الافتراضية\n/openedu — التعليم المفتوح\n/ai — المساعد الذكي\n/subscribe — استقبال الإشعارات\n/unsubscribe — إيقاف الإشعارات\n/faq — الأسئلة الشائعة\n/contact — التواصل والاستشارة`,
+      `**الأوامر المتاحة:**\n/start — الصفحة الرئيسية\n/quiz — تخصصك من عقلك الباطن\n/mufadala — حاسبة المفاضلة\n/english — اختبار اللغة الإنكليزية\n/compare — مقارنة التخصصين\n/courses — الدورات المجانية\n/vu — الجامعة الافتراضية\n/openedu — التعليم المفتوح\n/ai — المساعد الذكي\n/subscribe — استقبال الإشعارات\n/unsubscribe — إيقاف الإشعارات\n/faq — الأسئلة الشائعة\n/contact — التواصل والاستشارة`,
       { parse_mode: 'Markdown' }
     );
   } catch (err) {
@@ -786,17 +768,11 @@ bot.onText(/^\/help/, (msg) => {
 
 bot.onText(/^\/quiz/, (msg) => {
   try {
-    const chatId = msg.chat.id;
-    const s = getSession(chatId);
-    s.section = null; s.avg = null; s.answers = []; s.step = 'quiz_section';
-    safeSend(
-      chatId,
-      `🧭 **اختبار البوصلة**\n\nقبل أن نبدأ، أخبرني: ما فرعك في الثانوية؟`,
-      { parse_mode: 'Markdown', ...branchKeyboard('qbranch') }
-    );
-  } catch (err) {
-    console.error('/quiz error:', err.message);
-  }
+    safeSend(msg.chat.id, '🎯 **تخصصك من عقلك الباطن**\n\n13 سؤالاً وبتعرف الاختصاصات اللي بتناسبك.', { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [
+      [{ text: '🎯 ابدأ الاختبار', url: 'https://altahhan.vercel.app/quiz.html' }],
+      [{ text: '🏠 الرئيسية', callback_data: 'home' }]
+    ] } });
+  } catch (err) { console.error('/quiz error:', err.message); }
 });
 
 bot.onText(/^\/mufadala/, (msg) => {
@@ -821,7 +797,7 @@ bot.onText(/^\/english/, (msg) => {
 bot.onText(/^\/compare/, (msg) => {
   try {
     const s = getSession(msg.chat.id);
-    routeSection({ chatId: msg.chat.id, msgId: null, s, say: (t, kb) => safeSend(msg.chat.id, t, { parse_mode: 'Markdown', ...(kb || {}) }) }, 'cmp:');
+    routeSection({ chatId: msg.chat.id, msgId: null, s, say: (t, kb) => safeSend(msg.chat.id, t, { parse_mode: 'Markdown', ...kbOpt(kb) }) }, 'cmp:');
   } catch (err) {
     console.error('/compare error:', err.message);
   }
@@ -830,7 +806,7 @@ bot.onText(/^\/compare/, (msg) => {
 bot.onText(/^\/courses/, (msg) => {
   try {
     const s = getSession(msg.chat.id);
-    routeSection({ chatId: msg.chat.id, msgId: null, s, say: (t, kb) => safeSend(msg.chat.id, t, { parse_mode: 'Markdown', ...(kb || {}) }) }, 'crs:');
+    routeSection({ chatId: msg.chat.id, msgId: null, s, say: (t, kb) => safeSend(msg.chat.id, t, { parse_mode: 'Markdown', ...kbOpt(kb) }) }, 'crs:');
   } catch (err) {
     console.error('/courses error:', err.message);
   }
@@ -839,7 +815,7 @@ bot.onText(/^\/courses/, (msg) => {
 bot.onText(/^\/vu/, (msg) => {
   try {
     const s = getSession(msg.chat.id);
-    routeSection({ chatId: msg.chat.id, msgId: null, s, say: (t, kb) => safeSend(msg.chat.id, t, { parse_mode: 'Markdown', ...(kb || {}) }) }, 'vu:');
+    routeSection({ chatId: msg.chat.id, msgId: null, s, say: (t, kb) => safeSend(msg.chat.id, t, { parse_mode: 'Markdown', ...kbOpt(kb) }) }, 'vu:');
   } catch (err) {
     console.error('/vu error:', err.message);
   }
@@ -848,7 +824,7 @@ bot.onText(/^\/vu/, (msg) => {
 bot.onText(/^\/openedu/, (msg) => {
   try {
     const s = getSession(msg.chat.id);
-    routeSection({ chatId: msg.chat.id, msgId: null, s, say: (t, kb) => safeSend(msg.chat.id, t, { parse_mode: 'Markdown', ...(kb || {}) }) }, 'oe:');
+    routeSection({ chatId: msg.chat.id, msgId: null, s, say: (t, kb) => safeSend(msg.chat.id, t, { parse_mode: 'Markdown', ...kbOpt(kb) }) }, 'oe:');
   } catch (err) {
     console.error('/openedu error:', err.message);
   }
@@ -975,14 +951,16 @@ bot.on('callback_query', async (cb) => {
     // ---------- الأقسام الجديدة (routeSection) ----------
     const SEC_PREFIXES = ['cmp:', 'crs:', 'vu:', 'oe:', 'pt:'];
     if (SEC_PREFIXES.some((p) => data.startsWith(p))) {
-      const io = { chatId, msgId, s, say: (t, kb) => safeEdit(chatId, msgId, t, { parse_mode: 'Markdown', ...(kb || {}) }) };
+      const io = { chatId, msgId, s, say: (t, kb) => safeEdit(chatId, msgId, t, { parse_mode: 'Markdown', ...kbOpt(kb) }) };
       if (routeSection(io, data)) return;
     }
 
     // ---------- البوصلة ----------
     if (data === 'start_quiz') {
-      s.section = null; s.avg = null; s.answers = []; s.step = 'quiz_section';
-      await safeEdit(chatId, msgId, '🧭 **اختبار البوصلة**\n\nما فرعك في الثانوية؟', { parse_mode: 'Markdown', ...branchKeyboard('qbranch') });
+      await safeEdit(chatId, msgId, '🎯 **تخصصك من عقلك الباطن**\n\n13 سؤالاً وبتعرف الاختصاصات اللي بتناسبك.', { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [
+        [{ text: '🎯 ابدأ الاختبار', url: 'https://altahhan.vercel.app/quiz.html' }],
+        [{ text: '🏠 الرئيسية', callback_data: 'home' }]
+      ] } });
       return;
     }
     if (data.startsWith('qbranch:')) {
@@ -1013,14 +991,8 @@ bot.on('callback_query', async (cb) => {
       startMufadala(chatId, msgId);
       return;
     }
-    if (data === 'muf2025') {
-      s.mufYear = 2025;
-      s.section = null; s.avg = null; s.step = 'muf_section';
-      await safeEdit(chatId, msgId, '📊 **حاسبة المفاضلة 2025**\n\nاختر فرعك الدراسي:', { parse_mode: 'Markdown', ...branchKeyboard('mbranch') });
-      return;
-    }
-    if (data === 'muf2026info') {
-      mufadalaComingSoon(chatId, msgId);
+    if (data === 'muf2025' || data === 'muf2026info') {
+      startMufadala(chatId, msgId);
       return;
     }
     if (data.startsWith('mbranch:')) {
@@ -1132,8 +1104,8 @@ bot.on('callback_query', async (cb) => {
       await safeEdit(
         chatId, msgId,
         `ℹ️ **مركز الطحان**\n\nمركز متخصص في التوجيه الجامعي واستشارات ما بعد الشهادة الثانوية:\n\n`
-        + `🧭 اختبار البوصلة لتحديد قطبك المناسب\n`
-        + `📊 حاسبة مفاضلة 2025 (و2026 فور صدورها)\n`
+        + `🎯 تخصصك من عقلك الباطن — 13 سؤالاً\n`
+        + `📊 حاسبة المفاضلة على الموقع\n`
         + `🔤 اختبار اللغة الإنكليزية + شهادة EF SET معتمدة\n`
         + `⚖️ مقارنة التخصصين جنباً إلى جنب\n`
         + `🎓 الجامعة الافتراضية — دليل شامل لبرامج SVU والقبول\n`
@@ -1183,7 +1155,7 @@ bot.on('message', (msg) => {
     // ② المفاضلة — اختيار السنة عبر نص (لا أزرار)
     if (s.step === 'muf_year') {
       s.step = 'idle';
-      ioWrap(chatId, s).say('👌 اختار السنة من الأزرار أعلاه: **2025** متاحة الآن، و**2026** ستُفعَّل فور صدور النتائج الرسمية.', mainKeyboard());
+      startMufadala(chatId);
       return;
     }
 
@@ -1261,7 +1233,7 @@ if (RENDER_URL) {
         placementQuiz: PT_QUESTION_COUNT,
         courses: COURSE_COUNT,
         specialties: 86,
-        siteTools: ['atlas','laptop','svu-tracks','quiz','push','downloads'], startReset: true, menuButton: 'default', englishModels: 9, englishPerModel: 20, whatsappChannels: 5,
+        siteTools: ['atlas','laptop','svu-tracks','quiz','push','downloads'], startReset: true, menuButton: 'default', englishModels: 9, englishPerModel: 20, whatsappChannels: 5, courseCategoryButtons: 6, calculator: 'site', specialtyQuiz: 13,
         specs: SPECS.length,
         programs: SVU_PROGRAMS.length
       }
