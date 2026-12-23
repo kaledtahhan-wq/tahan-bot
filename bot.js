@@ -229,26 +229,37 @@ function searchSpecs(q, name) {
 // 8) Keyboards
 // ═══════════════════════════════════════════════════════════
 function mainKeyboard() {
-  return {
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: '🎯 تخصصك من عقلك الباطن — 13 سؤالاً', url: 'https://altahhan.vercel.app/quiz.html' }],
-        [{ text: '📊 حاسبة المفاضلة', url: 'https://altahhan.vercel.app/calculator.html' }],
-        [{ text: '🔤 اختبار اللغة الإنكليزية (CEFR)', callback_data: 'start_ef' }],
-        [{ text: '⚖️ مقارنة التخصصين', callback_data: 'cmp:' }, { text: '🎓 الجامعة الافتراضية', callback_data: 'vu:' }],
-        [{ text: '🆓 الدورات المجانية 61', callback_data: 'crs:' }, { text: '📚 التعليم المفتوح', callback_data: 'oe:' }],
-        [{ text: '🤖 المساعد الذكي', callback_data: 'ai_toggle' }, { text: '📢 الإشعارات', callback_data: 'sub' }],
-        [{ text: '❓ الأسئلة الشائعة', callback_data: 'faq' }],
-        [{ text: '📚 موسوعة الاختصاصات 86', url: 'https://altahhan.vercel.app/atlas.html' }, { text: '💻 لابتوبك حسب تخصصك', url: 'https://altahhan.vercel.app/laptop.html' }],
-        [{ text: '🧭 مستكشف المسارات الرسمي', url: 'https://mof.svuonline.org/StudentTracksGuide' }],
-        [{ text: '🔔 إشعارات مركز الطحان', url: 'https://altahhanpush.web.app/' }],
-        [{ text: '📥 تحميل التطبيقات', url: 'https://altahhan.vercel.app/downloads.html' }, { text: '💬 قنوات واتساب', callback_data: 'wa:' }],
-        [{ text: '🌍 منح دراسية', url: 'https://whatsapp.com/channel/0029Vb7yT0jC6ZvagEWWVQ1D' }],
-        [{ text: '💬 واتساب 0999278956', url: 'https://wa.me/963999278956' }, { text: '📞 اتصال 0947627404', callback_data: 'call_number' }],
-        [{ text: '📞 تواصل واستشارة', callback_data: 'contact' }, { text: 'ℹ️ عن المركز', callback_data: 'about' }]
-      ]
-    }
-  };
+  return { reply_markup: { inline_keyboard: [
+    [{ text: '🎓 دراستي وتخصصي', callback_data: 'menu:study' }, { text: '🆓 تعلّم ودورات', callback_data: 'menu:learn' }],
+    [{ text: '🛠️ أدوات الطالب', callback_data: 'menu:tools' }, { text: '💬 قنوات وتواصل', callback_data: 'menu:contact' }]
+  ] } };
+}
+const MENUS = {
+  study: { title: '🎓 **دراستي وتخصصي**', rows: [
+    [{ text: '🎯 تخصصك من عقلك الباطن — 13 سؤالاً', url: 'https://altahhan.vercel.app/quiz.html' }],
+    [{ text: '📊 حاسبة المفاضلة', url: 'https://altahhan.vercel.app/calculator.html' }, { text: '📚 موسوعة الاختصاصات 86', url: 'https://altahhan.vercel.app/atlas.html' }],
+    [{ text: '⚖️ مقارنة التخصصين', callback_data: 'cmp:' }, { text: '🧭 مستكشف المسارات الرسمي', url: 'https://mof.svuonline.org/StudentTracksGuide' }],
+    [{ text: '🎓 الجامعة الافتراضية', callback_data: 'vu:' }, { text: '📚 التعليم المفتوح', callback_data: 'oe:' }]
+  ] },
+  learn: { title: '🆓 **تعلّم ودورات**', rows: [
+    [{ text: '🆓 الدورات المجانية 61', callback_data: 'crs:' }],
+    [{ text: '🔤 اختبار اللغة الإنكليزية — 9 نماذج', callback_data: 'start_ef' }]
+  ] },
+  tools: { title: '🛠️ **أدوات الطالب**', rows: [
+    [{ text: '📄 إنشاء سيرة ذاتية', url: 'https://altahhan.vercel.app/cv.html' }, { text: '💻 لابتوبك حسب تخصصك', url: 'https://altahhan.vercel.app/laptop.html' }],
+    [{ text: '📥 تحميل التطبيقات', url: 'https://altahhan.vercel.app/downloads.html' }, { text: '🔔 إشعارات مركز الطحان', url: 'https://altahhanpush.web.app/' }],
+    [{ text: '📢 إشعارات البوت', callback_data: 'sub' }, { text: '🤖 المساعد الذكي', callback_data: 'ai_toggle' }]
+  ] },
+  contact: { title: '💬 **قنوات وتواصل**', rows: [
+    [{ text: '💬 قنوات واتساب', callback_data: 'wa:' }, { text: '🌍 منح دراسية', url: 'https://whatsapp.com/channel/0029Vb7yT0jC6ZvagEWWVQ1D' }],
+    [{ text: '💬 واتساب 0999278956', url: 'https://wa.me/963999278956' }, { text: '📞 اتصال 0947627404', callback_data: 'call_number' }],
+    [{ text: '📞 تواصل واستشارة', callback_data: 'contact' }, { text: '❓ الأسئلة الشائعة', callback_data: 'faq' }],
+    [{ text: 'ℹ️ عن المركز', callback_data: 'about' }]
+  ] }
+};
+function menuKeyboard(key) {
+  const m = MENUS[key];
+  return { reply_markup: { inline_keyboard: [...m.rows, [{ text: '🏠 الرئيسية', callback_data: 'home' }]] } };
 }
 
 function branchKeyboard(prefix) {
@@ -942,6 +953,10 @@ bot.on('callback_query', async (cb) => {
       return;
     }
 
+    if (data.startsWith('menu:')) {
+      const key = data.split(':')[1];
+      if (MENUS[key]) { await safeEdit(chatId, msgId, MENUS[key].title + '\n\nاختر 👇', { parse_mode: 'Markdown', ...menuKeyboard(key) }); return; }
+    }
     // ---------- أقسام الموقع (legacy) ----------
     if (data.startsWith('sec:')) {
       sendSection(chatId, msgId, data.split(':')[1]);
